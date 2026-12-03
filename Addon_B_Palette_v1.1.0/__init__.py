@@ -2,7 +2,7 @@ bl_info = {
     "name": "B Palette",
     "author": "Dinesh007",
     "version": (1, 1, 0),
-    "blender": (4, 5, 0),
+    "blender": (5, 0, 0),
     "location": "File > Import/Export > B Palette",
     "description": "Import (GPL, ASE, ACO, PAL, CLR, CSV, CSS, TXT) Palettes with multi-file import/Export (GPL)",
     "category": "Import-Export",
@@ -13,6 +13,7 @@ import os
 import re
 import struct
 import csv
+import mathutils
 
 from bl_ui.generic_ui_list import draw_ui_list
 
@@ -312,7 +313,8 @@ class PaletteImporter:
         for color in colors:
             color_entry = palette.colors.new()
             # Use only the RGB values (exclude alpha)
-            color_entry.color = color[:3]
+            # Conversion from sRGB to scene linear is necessary since blender 5.0
+            color_entry.color = mathutils.Color(color[:3]).from_srgb_to_scene_linear()
 
 class PaletteImportOperator(bpy.types.Operator):
     """Operator for importing palettes."""
